@@ -21,7 +21,11 @@ class MediaController extends Controller
         }
 
         $folders = MediaFolder::where('parent_id', $folderId)->orderBy('name')->get();
-        $files = MediaFile::where('folder_id', $folderId)->orderBy('name')->get();
+        // Chỉ lấy cột metadata để danh sách thư viện ảnh tải nhanh, không kéo content_base64
+        $files = MediaFile::select(['id', 'folder_id', 'name', 'path', 'mime_type', 'size', 'created_at', 'updated_at'])
+            ->where('folder_id', $folderId)
+            ->orderBy('name')
+            ->get();
 
         // Build breadcrumbs
         $breadcrumbs = [];
@@ -91,23 +95,13 @@ class MediaController extends Controller
             ]);
             if ($request->hasFile('file')) {
                 $file = $request->file('file');
-                $originalName = $file->getClientOriginalName();
-                $safeBase = \Illuminate\Support\Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'image';
-                $destinationPath = public_path('uploads/media');
-                $saved = self::saveUploadedImageAsWebp($file, $destinationPath, $safeBase);
-                $path = '/uploads/media/' . $saved['filename'];
-
-                $mediaFile = MediaFile::create([
-                    'folder_id' => $request->get('folder_id') ?: null,
-                    'name' => $saved['name'],
-                    'path' => $path,
-                    'mime_type' => $saved['mime'],
-                    'size' => $saved['size'],
-                ]);
+                $safeBase = \Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'image';
+                $folderId = $request->get('folder_id') ? (int) $request->get('folder_id') : null;
+                $mediaFile = self::storeImageToDatabase($file, $safeBase, $folderId);
 
                 return response()->json([
                     'success' => true,
-                    'file' => $mediaFile
+                    'file' => $mediaFile,
                 ]);
             }
 
@@ -179,6 +173,58 @@ class MediaController extends Controller
         foreach ($folder->children as $subfolder) {
             $this->deletePhysicalFolderContents($subfolder);
         }
+    }
+
+    // Trả ảnh nhị phân từ DB kèm cache dài hạn để trình duyệt và Vercel Edge lưu đệm
+    public function show(int $id)
+    {
+        $media = MediaFile::select(['id', 'mime_type', 'content_base64'])->find($id);
+        if (!$media || empty($media->content_base64)) {
+            abort(404);
+        }
+
+        $binary = base64_decode($media->content_base64, true);
+        if ($binary === false) {
+            abort(404);
+        }
+
+        $mime = $media->mime_type ?: 'application/octet-stream';
+        $headers = [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+        if (str_contains(strtolower($mime), 'svg')) {
+            $headers['Content-Security-Policy'] = "default-src 'none'; sandbox";
+        }
+
+        return response($binary, 200, $headers);
+    }
+
+    // Nén WebP ở thư mục tạm rồi lưu bền vững vào bảng media_files trên DB
+    public static function storeImageToDatabase(\Illuminate\Http\UploadedFile $file, string $baseSlug, ?int $folderId = null): MediaFile
+    {
+        $tmpDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'theq-media';
+        $saved = self::saveUploadedImageAsWebp($file, $tmpDir, $baseSlug);
+        $fullTmpPath = $tmpDir . DIRECTORY_SEPARATOR . $saved['filename'];
+
+        try {
+            $bytes = File::get($fullTmpPath);
+        } finally {
+            @unlink($fullTmpPath);
+        }
+
+        $mediaFile = MediaFile::create([
+            'folder_id' => $folderId,
+            'name' => $saved['name'],
+            'path' => '/uploads/db/0/' . $saved['filename'],
+            'mime_type' => $saved['mime'],
+            'size' => $saved['size'],
+            'content_base64' => base64_encode($bytes),
+        ]);
+        $mediaFile->update(['path' => '/uploads/db/' . $mediaFile->id . '/' . $saved['filename']]);
+
+        return $mediaFile;
     }
 
     // Tự động chuyển đổi ảnh PNG/JPG sang định dạng WebP nhẹ chuẩn SEO bằng PHP GD

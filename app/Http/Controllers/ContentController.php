@@ -68,8 +68,8 @@ class ContentController extends Controller
 
         $imagePath = '/images/default-blog.svg';
         if ($request->hasFile('image_file')) {
-            $saved = MediaController::saveUploadedImageAsWebp($request->file('image_file'), public_path('images'), $slug);
-            $imagePath = '/images/' . $saved['filename'];
+            $media = MediaController::storeImageToDatabase($request->file('image_file'), $slug);
+            $imagePath = $media->path;
         } elseif ($request->filled('image')) {
             $imagePath = $request->input('image');
         }
@@ -157,8 +157,8 @@ class ContentController extends Controller
         ];
 
         if ($request->hasFile('image_file')) {
-            $saved = MediaController::saveUploadedImageAsWebp($request->file('image_file'), public_path('images'), $slug);
-            $data['image'] = '/images/' . $saved['filename'];
+            $media = MediaController::storeImageToDatabase($request->file('image_file'), $slug);
+            $data['image'] = $media->path;
         } elseif ($request->filled('image')) {
             $data['image'] = $request->input('image');
         } elseif ($request->exists('image')) {
@@ -785,8 +785,8 @@ class ContentController extends Controller
 
         $avatarPath = '/images/default-blog.svg';
         if ($request->hasFile('avatar_file')) {
-            $saved = MediaController::saveUploadedImageAsWebp($request->file('avatar_file'), public_path('images'), 'author-' . $slug);
-            $avatarPath = '/images/' . $saved['filename'];
+            $media = MediaController::storeImageToDatabase($request->file('avatar_file'), 'author-' . $slug);
+            $avatarPath = $media->path;
         } elseif ($request->filled('avatar')) {
             $avatarPath = $request->input('avatar');
         }
@@ -844,8 +844,8 @@ class ContentController extends Controller
         ];
 
         if ($request->hasFile('avatar_file')) {
-            $saved = MediaController::saveUploadedImageAsWebp($request->file('avatar_file'), public_path('images'), 'author-' . $slug);
-            $data['avatar'] = '/images/' . $saved['filename'];
+            $media = MediaController::storeImageToDatabase($request->file('avatar_file'), 'author-' . $slug);
+            $data['avatar'] = $media->path;
         } elseif ($request->filled('avatar')) {
             $data['avatar'] = $request->input('avatar');
         } elseif ($request->exists('avatar')) {
@@ -872,8 +872,8 @@ class ContentController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $safeBase = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'blog-image';
-            $saved = MediaController::saveUploadedImageAsWebp($file, public_path('images'), $safeBase);
-            return response()->json(['url' => '/images/' . $saved['filename']]);
+            $media = MediaController::storeImageToDatabase($file, $safeBase);
+            return response()->json(['url' => $media->path]);
         }
 
         return response()->json(['error' => 'File not found'], 400);

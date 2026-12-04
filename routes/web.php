@@ -196,6 +196,9 @@ Route::get('/robots.txt', function () {
     return response(implode("\n", $lines) . "\n", 200)->header('Content-Type', 'text/plain; charset=UTF-8');
 })->name('robots');
 
+// Trả ảnh đã lưu bền vững trong DB (dùng tiền tố /uploads để bỏ qua kiểm tra bảo trì)
+Route::get('/uploads/db/{id}/{filename?}', [MediaController::class, 'show'])->whereNumber('id')->name('media.show');
+
 Route::redirect('/dat-lich', '/', 301)->name('booking.page');
 
 // 2. Admin CMS Dashboard Routes (Protected)
