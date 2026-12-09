@@ -74,12 +74,14 @@ export default function TinTucPage({
 
   const featuredPost = filteredArticles.length > 0 ? filteredArticles[0] : null;
   const regularArticles = filteredArticles.length > 1 ? filteredArticles.slice(1) : [];
+  const canonicalUrl = typeof window !== "undefined" ? `${window.location.origin}/` : "https://bed-theqweb.vercel.app/";
 
   return (
     <>
       <Head>
         <title>{selectedCategory === "Tất cả" ? "Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | Cẩm Nang Nghề Spa" : `${selectedCategory} | Học Viện Đào Tạo Spa TheQ`}</title>
         <meta name="description" content="Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ chuyên đào tạo nghề Chăm sóc da, Phun xăm thẩm mỹ, Massage trị liệu và Quản lý Spa chuẩn y khoa, cam kết 100% việc làm." />
+        <link rel="canonical" href={canonicalUrl} />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | Cẩm Nang Nghề Spa" />

@@ -7,10 +7,10 @@
 
         <title inertia>{{ $seo['title'] ?? config('app.name', 'Học Viện Đào Tạo Spa & Thẩm Mỹ TheQ') }}</title>
         @if(!empty($seo['description']))
-        <meta name="description" content="{{ $seo['description'] }}">
+        <meta inertia="description" name="description" content="{{ $seo['description'] }}">
         @endif
         @if(!empty($seo['canonical']))
-        <link rel="canonical" href="{{ $seo['canonical'] }}">
+        <link inertia="canonical" rel="canonical" href="{{ $seo['canonical'] }}">
         @endif
 
         <!-- Fonts -->
@@ -42,6 +42,11 @@
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
-        @inertia
+        @if(!empty($seo['fallback_html']))
+            {{-- Xuất sẵn HTML ngữ nghĩa cho Googlebot đọc ngay ở Wave 1; React createRoot sẽ thay thế sạch khi mount --}}
+            <div id="app" data-page="{{ json_encode($page) }}">{!! $seo['fallback_html'] !!}</div>
+        @else
+            @inertia
+        @endif
     </body>
 </html>

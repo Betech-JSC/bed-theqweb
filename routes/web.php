@@ -12,12 +12,22 @@ use Inertia\Inertia;
 
 // 1. Pure Blog Frontend Routes
 $renderBlogHome = function (\Illuminate\Http\Request $request) {
-    $articles = Article::where(function ($q) {
-        $q->where('status', 'published')->orWhereNull('status');
-    })
+    // Bỏ cột content để giảm kích thước HTML trang chủ và giữ eager load author
+    $articles = Article::select([
+        'id', 'title', 'slug', 'description', 'image', 'image_alt',
+        'author_id', 'legacy_author', 'published_date', 'category',
+        'is_highlight', 'status', 'views', 'created_at',
+    ])
+        ->where(function ($q) {
+            $q->where('status', 'published')->orWhereNull('status');
+        })
         ->orderByDesc('is_highlight')
         ->latest()
         ->get();
+
+    $seoDesc = 'Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ chuyên đào tạo nghề Chăm sóc da, Phun xăm thẩm mỹ, Massage trị liệu và Quản lý Spa chuẩn y khoa, cam kết 100% việc làm.';
+    $listItems = $articles->map(fn ($art) => '<li><a href="' . e(url('/tin-tuc/' . $art->slug)) . '">' . e($art->title) . '</a><p>' . e($art->description ?? '') . '</p></li>')->implode('');
+    $fallbackHtml = '<main class="max-w-5xl mx-auto px-4 py-12"><h1>Học Viện Đào Tạo Spa &amp; Thẩm Mỹ Quốc Tế TheQ</h1><p>' . e($seoDesc) . '</p><ul>' . $listItems . '</ul></main>';
 
     return Inertia::render('TinTuc', [
         'initialArticles' => $articles,
@@ -26,14 +36,16 @@ $renderBlogHome = function (\Illuminate\Http\Request $request) {
     ])->withViewData([
         'seo' => [
             'title' => 'Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | Cẩm Nang Nghề Spa',
-            'description' => 'Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ chuyên đào tạo nghề Chăm sóc da, Phun xăm thẩm mỹ, Massage trị liệu và Quản lý Spa chuẩn y khoa, cam kết 100% việc làm.',
-            'canonical' => $request->is('tin-tuc') ? url('/tin-tuc') : url('/'),
+            'description' => $seoDesc,
+            'canonical' => url('/'),
+            'fallback_html' => $fallbackHtml,
         ],
     ]);
 };
 
 Route::get('/', $renderBlogHome)->name('blog.home');
-Route::get('/tin-tuc', $renderBlogHome)->name('tin-tuc.index');
+// Gộp /tin-tuc về / bằng 301 để tránh trùng lặp nội dung trên GSC
+Route::redirect('/tin-tuc', '/', 301)->name('tin-tuc.index');
 
 // Redirect legacy clinic routes to Blog Home
 foreach (['/dich-vu', '/gioi-thieu', '/phau-thuat-tham-my', '/da-lieu-tre-hoa', '/cay-toc-y-khoa', '/ket-qua'] as $legacyPath) {
@@ -115,7 +127,17 @@ $renderArticleDetail = function ($slug) {
             ->take(4)
             ->get();
 
-    // Truyền dữ liệu SEO xuống app.blade.php để hỗ trợ Googlebot đọc HTML tĩnh
+    $authorLink = $article->author
+        ? '<p><a href="' . e(url('/tac-gia/' . $article->author->slug)) . '">' . e($article->author->name) . '</a></p>'
+        : '';
+    $relatedLinks = $related->map(fn ($rel) => '<li><a href="' . e(url('/tin-tuc/' . $rel->slug)) . '">' . e($rel->title) . '</a></li>')->implode('');
+    $descHtml = $article->description ? '<p>' . e($article->description) . '</p>' : '';
+    $fallbackHtml = '<main class="max-w-4xl mx-auto px-4 py-12"><article><h1>' . e($article->title) . '</h1>'
+        . $authorLink . $descHtml . '<div>' . ($content ?? '') . '</div>'
+        . ($relatedLinks ? '<nav><h2>Bài viết liên quan</h2><ul>' . $relatedLinks . '</ul></nav>' : '')
+        . '</article></main>';
+
+    // Truyền dữ liệu SEO và HTML fallback xuống app.blade.php để Googlebot đọc ngay ở Wave 1
     return Inertia::render('TinTucDetail', [
         'article' => array_merge($article->toArray(), [
             'content' => $content
@@ -127,6 +149,7 @@ $renderArticleDetail = function ($slug) {
             'title' => $article->meta_title ?: ($article->title . ' | Học Viện Đào Tạo Spa TheQ'),
             'description' => $article->meta_description ?: ($article->description ?: $article->title),
             'canonical' => $article->canonical_link ?: url('/tin-tuc/' . $article->slug),
+            'fallback_html' => $fallbackHtml,
         ],
     ]);
 };
@@ -151,9 +174,21 @@ Route::get('/tac-gia/{slug}', function ($slug) {
         })
         ->latest()
         ->get();
+    $authorArticlesHtml = $articles->map(fn ($art) => '<li><a href="' . e(url('/tin-tuc/' . $art->slug)) . '">' . e($art->title) . '</a></li>')->implode('');
+    $authorBioHtml = $author->bio ? '<p>' . e($author->bio) . '</p>' : '';
+    $authorFallbackHtml = '<main class="max-w-4xl mx-auto px-4 py-12"><h1>' . e($author->name) . '</h1>'
+        . $authorBioHtml . '<ul>' . $authorArticlesHtml . '</ul></main>';
+
     return Inertia::render('TacGiaDetail', [
         'author' => $author,
         'articles' => $articles
+    ])->withViewData([
+        'seo' => [
+            'title' => $author->meta_title ?: ($author->name . ' - Tác giả | Học Viện Đào Tạo Spa TheQ'),
+            'description' => $author->meta_description ?: ($author->bio ?: ('Thông tin và các bài viết của tác giả ' . $author->name . ' tại Học Viện Đào Tạo Spa TheQ.')),
+            'canonical' => $author->canonical_link ?: url('/tac-gia/' . $author->slug),
+            'fallback_html' => $authorFallbackHtml,
+        ],
     ]);
 })->name('author.detail');
 
@@ -162,12 +197,13 @@ Route::get('/sitemap.xml', function () {
     $articles = Article::where(function ($q) {
         $q->where('status', 'published')->orWhereNull('status');
     })->latest('updated_at')->get();
-    $authors = \App\Models\Author::latest('updated_at')->get();
+    // Chỉ đưa tác giả có ít nhất 1 bài viết đã xuất bản vào sitemap để tránh trang mỏng
+    $publishedAuthorIds = $articles->pluck('author_id')->filter()->unique();
+    $authors = \App\Models\Author::whereIn('id', $publishedAuthorIds)->latest('updated_at')->get();
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $xml .= "  <url><loc>{$baseUrl}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n";
-    $xml .= "  <url><loc>{$baseUrl}/tin-tuc</loc><changefreq>daily</changefreq><priority>0.9</priority></url>\n";
     foreach ($articles as $art) {
         $lastmod = optional($art->updated_at)->toAtomString() ?? now()->toAtomString();
         $xml .= "  <url><loc>{$baseUrl}/tin-tuc/{$art->slug}</loc><lastmod>{$lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n";

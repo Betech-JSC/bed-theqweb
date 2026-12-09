@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Đặt ở lớp ngoài cùng để hậu kỳ gỡ được Set-Cookie sau StartSession cho khách vãng lai
+        $middleware->web(prepend: [
+            \App\Http\Middleware\CachePublicSeoResponse::class,
+        ]);
         $middleware->web(append: [
             \App\Http\Middleware\CheckMaintenanceMode::class,
             \App\Http\Middleware\HandleInertiaRequests::class,

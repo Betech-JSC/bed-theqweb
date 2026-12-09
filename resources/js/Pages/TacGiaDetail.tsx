@@ -37,6 +37,9 @@ interface TacGiaDetailProps {
 }
 
 export default function TacGiaDetail({ author, articles = [] }: TacGiaDetailProps) {
+  const domain = typeof window !== "undefined" ? window.location.origin : "https://bed-theqweb.vercel.app";
+  const canonicalUrl = author.canonical_link || `${domain}/tac-gia/${author.slug}`;
+
   return (
     <>
       <Head>
@@ -44,7 +47,7 @@ export default function TacGiaDetail({ author, articles = [] }: TacGiaDetailProp
         <meta name="description" content={author.meta_description || author.bio || `Thông tin và các bài viết của tác giả ${author.name} tại Theq.`} />
         {author.meta_keywords && <meta name="keywords" content={author.meta_keywords} />}
         {author.meta_robots && <meta name="robots" content={author.meta_robots} />}
-        {author.canonical_link && <link rel="canonical" href={author.canonical_link} />}
+        <link rel="canonical" href={canonicalUrl} />
         {author.meta_image && <meta property="og:image" content={author.meta_image} />}
       </Head>
 

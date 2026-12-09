@@ -75,7 +75,7 @@ export default function TinTucDetail({ article, relatedArticles = [], toc = [] }
       .catch(() => alert("Sao chép liên kết thất bại."));
   };
 
-  const domain = typeof window !== "undefined" ? window.location.origin : "https://theq.vn";
+  const domain = typeof window !== "undefined" ? window.location.origin : "https://bed-theqweb.vercel.app";
   const canonicalUrl = article.canonical_link || `${domain}/tin-tuc/${article.slug}`;
   const seoTitle = article.meta_title || `${article.title} | Theq Blog`;
   const seoDesc = article.meta_description || article.description || article.title;
