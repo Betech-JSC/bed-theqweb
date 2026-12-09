@@ -5,10 +5,11 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Giữ nguyên meta_title 56-59 ký tự chuẩn SEO, không nối thêm đuôi "- Laravel"
+    title: (title) => (title ? title : appName),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.tsx`,

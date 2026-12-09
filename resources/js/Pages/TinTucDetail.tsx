@@ -82,6 +82,27 @@ export default function TinTucDetail({ article, relatedArticles = [], toc = [] }
   const rawOgImg = article.meta_image || article.image || "/images/default-blog.svg";
   const ogImageUrl = rawOgImg.startsWith("http") ? rawOgImg : `${domain}${rawOgImg}`;
 
+  // Chuyển ngày dd/mm/yyyy sang chuẩn ISO-8601 và trích xuất cặp H3/P thành FAQPage Schema
+  const isoPublishedDate = React.useMemo(() => {
+    const raw = (article.published_date || "").trim();
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}T08:00:00+07:00` : (raw || "2026-10-26T08:00:00+07:00");
+  }, [article.published_date]);
+
+  const faqEntities = React.useMemo(() => {
+    const sec = (article.content || "").match(/<section class="seo-deep-dive">([\s\S]*?)<\/section>/i);
+    if (!sec) return [];
+    const list: Array<{ "@type": "Question"; name: string; acceptedAnswer: { "@type": "Answer"; text: string } }> = [];
+    const re = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(sec[1])) !== null) {
+      const q = match[1].replace(/<[^>]*>/g, "").trim();
+      const a = match[2].replace(/<[^>]*>/g, "").trim();
+      if (q.endsWith("?") && a) list.push({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } });
+    }
+    return list;
+  }, [article.content]);
+
   const defaultNewsSchema = [
     {
       "@context": "https://schema.org",
@@ -90,7 +111,7 @@ export default function TinTucDetail({ article, relatedArticles = [], toc = [] }
       "description": seoDesc,
       "image": [ogImageUrl],
       "wordCount": wordCount,
-      "datePublished": article.published_date || new Date().toISOString(),
+      "datePublished": isoPublishedDate,
       "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalUrl },
       "author": [{
         "@type": "Person",
@@ -106,7 +127,8 @@ export default function TinTucDetail({ article, relatedArticles = [], toc = [] }
         { "@type": "ListItem", "position": 2, "name": article.category, "item": `${domain}/?category=${encodeURIComponent(article.category)}` },
         { "@type": "ListItem", "position": 3, "name": article.title, "item": canonicalUrl }
       ]
-    }
+    },
+    ...(faqEntities.length > 0 ? [{ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faqEntities }] : [])
   ];
 
   return (

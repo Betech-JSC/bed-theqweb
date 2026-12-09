@@ -88,3 +88,26 @@ it('never caches inertia xhr requests or authenticated admin requests', function
     $authRes = $this->actingAs($user)->get('/');
     expect((string) $authRes->headers->get('Cache-Control'))->not->toContain('s-maxage=300');
 });
+
+it('enriches seo articles with faq section while preserving uploaded image and supports rollback', function () {
+    $this->get('/')->assertSee('<html lang="vi">', false);
+
+    $article = Article::create([
+        'title' => 'Lộ trình học spa',
+        'slug' => 'lo-trinh-hoc-nghe-spa-cho-nguoi-moi',
+        'image' => '/uploads/db/26/giu-nguyen-anh.webp',
+        'content' => '<p>Bước 1 $\rightarrow$ Bước 2</p>',
+        'status' => 'published',
+    ]);
+
+    $migration = require database_path('migrations/2026_12_09_000001_upgrade_seo_articles_faq_and_brand_settings.php');
+    $migration->up();
+
+    $article->refresh();
+    expect($article->image)->toBe('/uploads/db/26/giu-nguyen-anh.webp');
+    expect($article->content)->toContain('→', 'seo-deep-dive')->not->toContain('$\rightarrow$');
+    expect(\App\Models\Setting::where('key', 'footer_brand_desc')->value('value'))->toContain('Học Viện Đào Tạo Spa');
+
+    $migration->down();
+    expect($article->refresh()->content)->not->toContain('seo-deep-dive');
+});
