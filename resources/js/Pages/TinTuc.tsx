@@ -75,6 +75,29 @@ export default function TinTucPage({
   const featuredPost = filteredArticles.length > 0 ? filteredArticles[0] : null;
   const regularArticles = filteredArticles.length > 1 ? filteredArticles.slice(1) : [];
   const canonicalUrl = typeof window !== "undefined" ? `${window.location.origin}/` : "https://bed-theqweb.vercel.app/";
+  // Khai báo thực thể EducationalOrganization và sameAs để Googlebot đối chiếu NAP với hệ thống Social Entity
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ",
+    "alternateName": "Học Viện Đào Tạo Spa TheQ",
+    "url": canonicalUrl,
+    "telephone": settings.site_hotline || "1900 5006",
+    "email": settings.site_email || "hocvientheq@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "386-388 Đường 3/2, Phường 12, Quận 10",
+      "addressLocality": "TP. Hồ Chí Minh",
+      "addressCountry": "VN",
+    },
+    "sameAs": [
+      "https://www.pinterest.com/hocvientheq/",
+      "https://www.tumblr.com/hocvienspatheq",
+      "https://www.linkedin.com/in/hoc-vien-dao-tao-spa-theq-183817453/",
+      "https://www.behance.net/gallery/259346551/Gii-thiu-Hc-Vin-Dao-To-Spa-TheQ",
+      "https://linktr.ee/hocvienaotaospatheq",
+    ],
+  };
 
   return (
     <>
@@ -86,6 +109,7 @@ export default function TinTucPage({
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | Cẩm Nang Nghề Spa" />
         <meta property="og:description" content="Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ chuyên đào tạo nghề Chăm sóc da, Phun xăm thẩm mỹ, Massage trị liệu và Quản lý Spa chuẩn y khoa, cam kết 100% việc làm." />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
       </Head>
       <Header />
       

@@ -111,3 +111,14 @@ it('enriches seo articles with faq section while preserving uploaded image and s
     $migration->down();
     expect($article->refresh()->content)->not->toContain('seo-deep-dive');
 });
+
+it('syncs site_email nap setting to hocvientheq@gmail.com and supports rollback', function () {
+    expect(\App\Models\Setting::where('key', 'site_email')->value('value'))->toBe('hocvientheq@gmail.com');
+
+    $migration = require database_path('migrations/2026_12_09_000002_sync_nap_email_and_social_settings.php');
+    $migration->down();
+    expect(\App\Models\Setting::where('key', 'site_email')->value('value'))->toBe('contact@theq.vn');
+
+    $migration->up();
+    expect(\App\Models\Setting::where('key', 'site_email')->value('value'))->toBe('hocvientheq@gmail.com');
+});

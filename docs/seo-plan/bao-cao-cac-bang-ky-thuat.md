@@ -32,10 +32,10 @@
 | Hạng mục hạ tầng | Thông tin cấu hình thực tế trên dự án | Trạng thái |
 | :--- | :--- | :---: |
 | **Tên thương hiệu & Chủ đề** | **Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ** (Chuyên đề: Dịch vụ & Cẩm nang Đào tạo nghề Spa) | Đã hoạt động |
-| **Tên miền (URL công khai)** | `https://<ten-mien-cua-nhom>` *(Cập nhật URL ngay khi deploy)* | Công khai (HTTPS) |
-| **Nền tảng CMS / Công nghệ** | Laravel 11 + React (Inertia SSR Meta) + MySQL (`bed-theqweb`) | Ổn định |
-| **Đường dẫn Sitemap & Robots** | `https://<ten-mien-cua-nhom>/sitemap.xml` & `https://<ten-mien-cua-nhom>/robots.txt` | Hợp lệ (200 OK) |
-| **Thông tin NAP đồng bộ** | **Học Viện Đào Tạo Spa TheQ** \| `386-388 Đường 3/2, P.12, Q.10, TP.HCM` \| Hotline: `1900 5006` | Đồng bộ 100% |
+| **Tên miền (URL công khai)** | `https://bed-theqweb.vercel.app/` | Công khai (HTTPS) |
+| **Nền tảng CMS / Công nghệ** | Laravel 12 + React (Inertia SSR Meta) + FrankenPHP Vercel + Neon PostgreSQL (`neondb`) | Ổn định |
+| **Đường dẫn Sitemap & Robots** | `https://bed-theqweb.vercel.app/sitemap.xml` & `https://bed-theqweb.vercel.app/robots.txt` | Hợp lệ (200 OK) |
+| **Thông tin NAP đồng bộ** | **Học Viện Đào Tạo Spa TheQ** \| `386-388 Đường 3/2, P.12, Q.10, TP.HCM` \| Hotline: `1900 5006` \| `hocvientheq@gmail.com` | Đồng bộ 100% |
 | **Tài khoản đo lường & Phân quyền** | Đã cài đặt **Google Search Console (GSC)** & **Google Analytics 4 (GA4)**, cấp quyền `Viewer` cho email GVHD | Đã cấp quyền |
 
 ---
@@ -59,21 +59,21 @@
 
 ### Bảng 3.2: Danh sách 6 Social Entity & 10 URL Backlink thực tế từ nguồn miễn phí hợp lệ
 
-- **Bộ 6 Social Entity đồng nhất 100% NAP (`Học Viện Đào Tạo Spa TheQ | 386-388 Đường 3/2, P.12, Q.10, TP.HCM | 1900 5006`):**
-  1. Facebook Fanpage | 2. Pinterest Business | 3. Medium Profile | 4. Tumblr Blog | 5. LinkedIn Page | 6. About.me / Behance Profile.
+- **Bộ 6+ Social Entity đồng nhất 100% NAP (`Học Viện Đào Tạo Spa TheQ | 386-388 Đường 3/2, P.12, Q.10, TP.HCM | 1900 5006 | hocvientheq@gmail.com`):**
+  1. Facebook Fanpage (`[CHỜ CẬP NHẬT LINK FACEBOOK MINH THƯ]`) | 2. Pinterest (`https://www.pinterest.com/hocvientheq/`) | 3. Medium (`[CHỜ CẬP NHẬT LINK MEDIUM MINH THƯ]`) | 4. Tumblr (`https://www.tumblr.com/hocvienspatheq`) | 5. LinkedIn (`https://www.linkedin.com/in/hoc-vien-dao-tao-spa-theq-183817453/`) | 6. Behance (`https://www.behance.net/gallery/259346551/Gii-thiu-Hc-Vin-Dao-To-Spa-TheQ`) & Linktree (`https://linktr.ee/hocvienaotaospatheq`).
 
-| STT | Nền tảng (Nguồn miễn phí) | URL trang đặt Backlink thực tế *(Điền link sau khi đăng)* | Anchor Text sử dụng | URL đích trên Website (`Target URL`) | Loại Link | Trạng thái |
+| STT | Nền tảng (Nguồn miễn phí) | URL trang đặt Backlink thực tế | Anchor Text sử dụng | URL đích trên Website (`Target URL`) | Loại Link | Trạng thái |
 | :-- | :--- | :--- | :--- | :--- | :---: | :---: |
-| 01 | **Google Sites** | `https://sites.google.com/view/hoc-vien-spa-theq` | Học Viện Đào Tạo Spa & Thẩm Mỹ TheQ | `/` (Trang chủ) | Contextual | Sống (200 OK) |
-| 02 | **Medium.com** | `https://medium.com/@theqacademy/...` | lộ trình học nghề spa cho người mới bắt đầu | `/tin-tuc/lo-trinh-hoc-nghe-spa-cho-nguoi-moi` | Nofollow | Sống (200 OK) |
-| 03 | **WordPress.com** | `https://theqspaacademy.wordpress.com/...` | học phí học nghề spa trọn gói | `/tin-tuc/hoc-phi-hoc-nghe-spa-tron-goi` | Dofollow | Sống (200 OK) |
-| 04 | **Blogger (Blogspot)** | `https://hocvienspatheq.blogspot.com/...` | học nghề spa mất bao lâu ra nghề | `/tin-tuc/hoc-nghe-spa-mat-bao-lau-ra-nghe` | Dofollow | Sống (200 OK) |
-| 05 | **Tumblr** | `https://www.tumblr.com/theqspaacademy/...` | kỹ thuật massage cổ vai gáy trị liệu | `/tin-tuc/ky-thuat-massage-co-vai-gay-tri-lieu` | Dofollow | Sống (200 OK) |
-| 06 | **Pinterest Pin** | `https://www.pinterest.com/pin/...` | học nghề spa có tương lai không | `/tin-tuc/hoc-nghe-spa-co-tuong-lai-khong` | Nofollow | Sống (200 OK) |
-| 07 | **Notion Public Site** | `https://theqacademy.notion.site/...` | mở spa cần bằng cấp và chứng chỉ gì | `/tin-tuc/mo-spa-can-bang-cap-chung-chi-gi` | Nofollow | Sống (200 OK) |
-| 08 | **Telegra.ph** | `https://telegra.ph/Nen-hoc-nghe-spa-hay-phun-xam-...` | nên học nghề spa hay phun xăm thẩm mỹ | `/tin-tuc/nen-hoc-nghe-spa-hay-phun-xam` | Dofollow | Sống (200 OK) |
-| 09 | **Hashnode / Substack** | `https://theqacademy.hashnode.dev/...` | kinh nghiệm chọn trung tâm đào tạo spa uy tín | `/tin-tuc/kinh-nghiem-chon-trung-tam-dao-tao-spa-uy-tin` | Dofollow | Sống (200 OK) |
-| 10 | **About.me / Linktree** | `https://about.me/theqspaacademy` | khóa học quản lý và mở spa thực chiến | `/tin-tuc/khoa-hoc-quan-ly-va-mo-spa-thuc-chien` | Dofollow | Sống (200 OK) |
+| 01 | **Google Sites** | `https://sites.google.com/view/hcvinotospathmmqucttheq/trang-ch%E1%BB%A7` | Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | `/` (Trang chủ) | Dofollow | Sống (200 OK) |
+| 02 | **Medium.com** | `[CHỜ CẬP NHẬT LINK BÀI MEDIUM MINH THƯ]` | lộ trình học nghề Spa chuyên nghiệp | `/tin-tuc/lo-trinh-hoc-nghe-spa-cho-nguoi-moi` | Nofollow | `[CHỜ KT]` |
+| 03 | **WordPress.com** | `https://hocvienspatheq.wordpress.com/2026/12/03/hoc-phi-hoc-nghe-spa-tron-goi-bao-nhieu-tien-cap-nhat-moi-nhat/` | học phí học nghề Spa trọn gói | `/tin-tuc/hoc-phi-hoc-nghe-spa-tron-goi` | Dofollow | `[CHỜ BẤM LAUNCH SITE]` |
+| 04 | **Blogger (Blogspot)** | `https://hocvienspatheq.blogspot.com/2026/12/hoc-nghe-spa-mat-bao-lau-e-thanh-thao.html` | thời gian học nghề Spa mất bao lâu | `/` (Trang chủ) | Dofollow | Sống (200 OK) |
+| 05 | **Tumblr** | `https://www.tumblr.com/hocvienspatheq/834950965189853184/k%E1%BB%B9-thu%E1%BA%ADt-massage-c%E1%BB%95-vai-g%C3%A1y-ki%E1%BA%BFn-th%E1%BB%A9c-n%E1%BB%81n-t%E1%BA%A3ng` | `https://bed-theqweb.vercel.app/` | `/` (Trang chủ) | Contextual | Đã đăng công khai |
+| 06 | **Pinterest Pin** | `[CHỜ CẬP NHẬT LINK PIN MINH THƯ]` | Quy trình 12 bước chăm sóc da chuẩn Spa | `/` (Trang chủ) | Nofollow | `[CHỜ KT]` |
+| 07 | **Notion Public Site** | `https://astonishing-resolution-81e.notion.site/S-tay-ch-ng-ch-m-Spa-H-c-Vi-n-o-T-o-Spa-TheQ-42ba7b53c9ba800db3b2ea55b4913d0a` | `https://bed-theqweb.vercel.app/` | `/` (Trang chủ) | Nofollow | Sống (200 OK) |
+| 08 | **Telegra.ph** | `https://telegra.ph/So-s%C3%A1nh-ngh%E1%BB%81-Spa-v%C3%A0-Phun-x%C4%83m-th%E1%BA%A9m-m%E1%BB%B9--N%C3%AAn-ch%E1%BB%8Dn-h%C6%B0%E1%BB%9Bng-%C4%91i-n%C3%A0o-12-03` | `https://bed-theqweb.vercel.app/` | `/` (Trang chủ) | Nofollow | Sống (200 OK) |
+| 09 | **Substack** | `https://hocvienaotaospatheq.substack.com/p/lo-trinh-hoc-nghe-spa-cho-nguoi-moi` | `https://bed-theqweb.vercel.app/` | `/` (Trang chủ) | Contextual | Sống (200 OK) |
+| 10 | **Linktree** | `https://linktr.ee/hocvienaotaospatheq` | Học Viện Đào Tạo Spa & Thẩm Mỹ Quốc Tế TheQ | `/` (Trang chủ) | Contextual | Đã đăng công khai |
 
 ---
 
